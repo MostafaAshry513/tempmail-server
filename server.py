@@ -290,7 +290,7 @@ def get_email_reader_html(row):
     </html>
     """
 
-# Web Interface HTML
+# Web Interface HTML with Fully Responsive Mobile-first Design and Robust Clipboard Fallback
 INDEX_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -325,10 +325,20 @@ INDEX_HTML = """<!DOCTYPE html>
         header {
             background-color: var(--panel-bg);
             border-bottom: 1px solid var(--border-color);
-            padding: 16px 24px;
+            padding: 12px 16px;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            flex-direction: column;
+            gap: 12px;
+            align-items: stretch;
+        }
+        @media (min-width: 768px) {
+            header {
+                flex-direction: row;
+                padding: 16px 24px;
+                justify-content: space-between;
+                align-items: center;
+                gap: 24px;
+            }
         }
         .logo {
             font-size: 20px;
@@ -343,34 +353,50 @@ INDEX_HTML = """<!DOCTYPE html>
         }
         .email-generator {
             display: flex;
-            gap: 12px;
+            gap: 8px;
             align-items: center;
             background-color: var(--bg-color);
-            padding: 8px 16px;
+            padding: 6px 12px;
             border-radius: 8px;
             border: 1px solid var(--border-color);
-            max-width: 500px;
             width: 100%;
+        }
+        @media (min-width: 768px) {
+            .email-generator {
+                max-width: 500px;
+            }
         }
         .email-display {
             font-family: monospace;
-            font-size: 16px;
+            font-size: 14px;
             color: #ffffff;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
             flex-grow: 1;
         }
+        @media (min-width: 768px) {
+            .email-display {
+                font-size: 16px;
+            }
+        }
         button {
             background-color: var(--accent-color);
             color: white;
             border: none;
-            padding: 8px 16px;
-            font-size: 14px;
+            padding: 8px 12px;
+            font-size: 13px;
             font-weight: 500;
             border-radius: 6px;
             cursor: pointer;
             transition: background-color 0.2s;
+            white-space: nowrap;
+        }
+        @media (min-width: 768px) {
+            button {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
         }
         button:hover {
             background-color: var(--accent-hover);
@@ -387,14 +413,20 @@ INDEX_HTML = """<!DOCTYPE html>
             display: flex;
             flex-grow: 1;
             overflow: hidden;
+            position: relative;
         }
         .sidebar {
-            width: 350px;
-            border-right: 1px solid var(--border-color);
+            width: 100%;
             background-color: var(--panel-bg);
             display: flex;
             flex-direction: column;
             height: 100%;
+        }
+        @media (min-width: 768px) {
+            .sidebar {
+                width: 350px;
+                border-right: 1px solid var(--border-color);
+            }
         }
         .sidebar-header {
             padding: 16px;
@@ -428,6 +460,7 @@ INDEX_HTML = """<!DOCTYPE html>
             display: flex;
             justify-content: space-between;
             margin-bottom: 6px;
+            gap: 12px;
         }
         .msg-from {
             font-weight: 600;
@@ -464,55 +497,135 @@ INDEX_HTML = """<!DOCTYPE html>
             color: var(--border-color);
         }
         .preview-pane {
-            flex-grow: 1;
-            background-color: var(--bg-color);
-            display: flex;
+            display: none;
             flex-direction: column;
             height: 100%;
+            width: 100%;
+            background-color: var(--bg-color);
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+        @media (min-width: 768px) {
+            .preview-pane {
+                display: flex;
+                position: static;
+                flex-grow: 1;
+                z-index: 1;
+                width: auto;
+            }
+        }
+        /* Mobile Switch View State */
+        .main-container.show-preview .preview-pane {
+            display: flex;
+        }
+        .main-container.show-preview .sidebar {
+            display: none;
+        }
+        @media (min-width: 768px) {
+            .main-container.show-preview .sidebar {
+                display: flex;
+            }
         }
         .preview-header {
             background-color: var(--panel-bg);
-            padding: 20px;
+            padding: 16px;
             border-bottom: 1px solid var(--border-color);
         }
+        @media (min-width: 768px) {
+            .preview-header {
+                padding: 20px;
+            }
+        }
+        .preview-mobile-nav {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        @media (min-width: 768px) {
+            .preview-mobile-nav {
+                display: none;
+            }
+        }
+        .back-to-list-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 0;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .back-to-list-btn:hover {
+            color: var(--accent-hover);
+        }
         .preview-subject {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: bold;
             color: #ffffff;
             margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        @media (min-width: 768px) {
+            .preview-subject {
+                font-size: 22px;
+            }
         }
         .preview-meta {
-            font-size: 14px;
+            font-size: 13px;
             color: var(--text-muted);
             line-height: 1.6;
+        }
+        @media (min-width: 768px) {
+            .preview-meta {
+                font-size: 14px;
+            }
         }
         .preview-meta span {
             color: #ffffff;
         }
         .preview-body {
             flex-grow: 1;
-            padding: 24px;
+            padding: 16px;
             overflow-y: auto;
             background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+        }
+        @media (min-width: 768px) {
+            .preview-body {
+                padding: 24px;
+            }
         }
         .preview-iframe {
             width: 100%;
-            height: 100%;
+            flex-grow: 1;
+            min-height: 400px;
             border: none;
             background-color: white;
             border-radius: 8px;
         }
         .preview-text {
             background-color: var(--panel-bg);
-            padding: 20px;
+            padding: 16px;
             border-radius: 8px;
             border: 1px solid var(--border-color);
             white-space: pre-wrap;
             font-family: Consolas, monospace;
-            font-size: 14px;
+            font-size: 13px;
             line-height: 1.5;
             color: var(--text-color);
             overflow-x: auto;
+        }
+        @media (min-width: 768px) {
+            .preview-text {
+                padding: 20px;
+                font-size: 14px;
+            }
         }
         .toast {
             position: fixed;
@@ -593,6 +706,10 @@ INDEX_HTML = """<!DOCTYPE html>
                 currentEmail = data.email;
                 localStorage.setItem('temp_email', currentEmail);
                 document.getElementById('email-address').textContent = currentEmail;
+                
+                // Reset UI view mode to list on desktop/mobile
+                backToList();
+                
                 document.getElementById('preview-pane').innerHTML = '<div class="empty-inbox"><p>Select an email to read</p></div>';
                 refreshInbox();
             } catch (err) {
@@ -601,10 +718,53 @@ INDEX_HTML = """<!DOCTYPE html>
             }
         }
 
+        // Fully compatible Clipboard copy supporting unsecure origins (HTTP) and mobile
         function copyEmail() {
             if (!currentEmail) return;
-            navigator.clipboard.writeText(currentEmail);
-            showToast("Email copied to clipboard!");
+            copyTextToClipboard(currentEmail);
+        }
+
+        function copyTextToClipboard(text) {
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast("Email copied to clipboard!");
+                }).catch(err => {
+                    fallbackCopyTextToClipboard(text);
+                });
+            } else {
+                fallbackCopyTextToClipboard(text);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            
+            // Keep completely off-screen and static
+            textArea.style.position = "fixed";
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.opacity = "0";
+            textArea.style.pointerEvents = "none";
+
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("Email copied to clipboard!");
+                } else {
+                    showToast("Failed to copy email.");
+                }
+            } catch (err) {
+                console.error('Fallback copy failed', err);
+                showToast("Failed to copy email.");
+            }
+
+            document.body.removeChild(textArea);
         }
 
         function showToast(msg) {
@@ -641,12 +801,16 @@ INDEX_HTML = """<!DOCTYPE html>
                 return;
             }
 
+            // Remember which one was active
+            const activeId = document.querySelector('.msg-item.active')?.id?.replace('msg-item-', '') || '';
+
             let html = '';
             messagesList.forEach(msg => {
                 const date = new Date(msg.received_at);
                 const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const activeClass = (msg.id === activeId) ? 'active' : '';
                 html += `
-                    <div class="msg-item" id="msg-item-${msg.id}" onclick="viewMessage('${msg.id}')">
+                    <div class="msg-item ${activeClass}" id="msg-item-${msg.id}" onclick="viewMessage('${msg.id}')">
                         <div class="msg-item-header">
                             <span class="msg-from">${escapeHtml(msg.from_addr)}</span>
                             <span class="msg-time">${timeStr}</span>
@@ -659,13 +823,24 @@ INDEX_HTML = """<!DOCTYPE html>
         }
 
         async function viewMessage(id) {
-            // Remove active classes
+            // Manage active classes
             document.querySelectorAll('.msg-item').forEach(el => el.classList.remove('active'));
             const activeEl = document.getElementById(`msg-item-${id}`);
             if (activeEl) activeEl.classList.add('active');
 
+            // Toggle viewport switch state to show preview
+            const container = document.querySelector('.main-container');
+            container.classList.add('show-preview');
+
             const previewPane = document.getElementById('preview-pane');
-            previewPane.innerHTML = '<div class="empty-inbox"><p>Loading message...</p></div>';
+            previewPane.innerHTML = `
+                <div class="preview-header">
+                    <div class="preview-mobile-nav">
+                        <button class="back-to-list-btn" onclick="backToList()">&larr; Back to Inbox</button>
+                    </div>
+                    <div class="empty-inbox"><p>Loading message...</p></div>
+                </div>
+            `;
 
             try {
                 const res = await fetch(`/message/${id}?format=json`);
@@ -676,7 +851,6 @@ INDEX_HTML = """<!DOCTYPE html>
                 
                 let bodyHtml = '';
                 if (msg.html) {
-                    // Safe encoding of html inside an iframe
                     const b64 = btoa(unescape(encodeURIComponent(msg.html)));
                     bodyHtml = `<iframe class="preview-iframe" sandbox="allow-popups allow-popups-to-escape-sandbox" src="data:text/html;charset=utf-8;base64,${b64}"></iframe>`;
                 } else {
@@ -685,6 +859,9 @@ INDEX_HTML = """<!DOCTYPE html>
 
                 previewPane.innerHTML = `
                     <div class="preview-header">
+                        <div class="preview-mobile-nav">
+                            <button class="back-to-list-btn" onclick="backToList()">&larr; Back to Inbox</button>
+                        </div>
                         <div class="preview-subject">${escapeHtml(msg.subject || '(No Subject)')}</div>
                         <div class="preview-meta">
                             <div>From: <span>${escapeHtml(msg.from_addr)}</span></div>
@@ -697,9 +874,22 @@ INDEX_HTML = """<!DOCTYPE html>
                     </div>
                 `;
             } catch (err) {
-                previewPane.innerHTML = '<div class="empty-inbox"><p style="color: #ef4444;">Error loading message</p></div>';
+                previewPane.innerHTML = `
+                    <div class="preview-header">
+                        <div class="preview-mobile-nav">
+                            <button class="back-to-list-btn" onclick="backToList()">&larr; Back to Inbox</button>
+                        </div>
+                        <div class="empty-inbox"><p style="color: #ef4444;">Error loading message</p></div>
+                    </div>
+                `;
                 console.error("Error loading message detail:", err);
             }
+        }
+
+        function backToList() {
+            const container = document.querySelector('.main-container');
+            container.classList.remove('show-preview');
+            document.querySelectorAll('.msg-item').forEach(el => el.classList.remove('active'));
         }
 
         function startPolling() {
