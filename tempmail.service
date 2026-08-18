@@ -1,0 +1,16 @@
+[Unit]
+Description=Temp Mail Server (SMTP and API)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/tempmail_server
+ExecStart=/usr/bin/python3 /root/tempmail_server/server.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

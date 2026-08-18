@@ -1,0 +1,16 @@
+# SQLite database
+temp_mail.db
+temp_mail.db-journal
+
+# Python files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment & IDE
+.env
+.venv
+venv/
+.vscode/
+.idea/
