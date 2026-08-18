@@ -290,7 +290,7 @@ def get_email_reader_html(row):
     </html>
     """
 
-# Web Interface HTML with Fully Responsive Mobile-first Design and Robust Clipboard Fallback
+# Web Interface HTML with Fully Responsive Mobile-first Design, Custom/Existing Email Restore, and Clipboard Fallback
 INDEX_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -363,7 +363,7 @@ INDEX_HTML = """<!DOCTYPE html>
         }
         @media (min-width: 768px) {
             .email-generator {
-                max-width: 500px;
+                max-width: 550px;
             }
         }
         .email-display {
@@ -654,10 +654,31 @@ INDEX_HTML = """<!DOCTYPE html>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
             Temp<span>Mail</span>
         </div>
-        <div class="email-generator">
-            <div class="email-display" id="email-address">Loading temporary email...</div>
-            <button onclick="copyEmail()">Copy</button>
-            <button class="secondary" onclick="generateNewEmail()">New Address</button>
+        <div class="email-generator" id="generator-container">
+            <!-- Normal Mode View -->
+            <div id="normal-generator-view" style="display: flex; align-items: center; gap: 8px; width: 100%;">
+                <div class="email-display" id="email-address">Loading temporary email...</div>
+                <button onclick="copyEmail()">Copy</button>
+                <button class="secondary" onclick="generateNewEmail()" title="Generate a brand new address">New</button>
+                <button class="secondary" onclick="toggleEditAddress(true)" title="Type or restore an existing address">Load</button>
+            </div>
+            <!-- Load/Edit Address View -->
+            <div id="edit-generator-view" style="display: none; align-items: center; gap: 8px; width: 100%;">
+                <input type="email" id="custom-email-input" placeholder="Type email prefix or full address..." style="
+                    background-color: var(--bg-color);
+                    border: 1px solid var(--border-color);
+                    color: #ffffff;
+                    padding: 8px 12px;
+                    border-radius: 6px;
+                    font-family: monospace;
+                    font-size: 14px;
+                    flex-grow: 1;
+                    width: 100%;
+                    outline: none;
+                " onkeydown="if(event.key === 'Enter') saveCustomEmail()">
+                <button onclick="saveCustomEmail()">Save</button>
+                <button class="secondary" onclick="toggleEditAddress(false)">Cancel</button>
+            </div>
         </div>
     </header>
 
@@ -716,6 +737,47 @@ INDEX_HTML = """<!DOCTYPE html>
                 console.error("Error creating email:", err);
                 document.getElementById('email-address').textContent = "Error generating email. Try again.";
             }
+        }
+
+        // Toggle load existing address view
+        function toggleEditAddress(show) {
+            const normalView = document.getElementById('normal-generator-view');
+            const editView = document.getElementById('edit-generator-view');
+            const customInput = document.getElementById('custom-email-input');
+            
+            if (show) {
+                normalView.style.display = 'none';
+                editView.style.display = 'flex';
+                customInput.value = currentEmail;
+                customInput.focus();
+                customInput.select();
+            } else {
+                normalView.style.display = 'flex';
+                editView.style.display = 'none';
+            }
+        }
+
+        // Save customized or restored address
+        async function saveCustomEmail() {
+            let emailVal = document.getElementById('custom-email-input').value.trim().toLowerCase();
+            if (!emailVal) return;
+            
+            // If they just typed a prefix (no domain), append the default domain
+            if (!emailVal.includes('@')) {
+                emailVal = emailVal + '@' + 'mostafa.lu';
+            }
+            
+            currentEmail = emailVal;
+            localStorage.setItem('temp_email', currentEmail);
+            document.getElementById('email-address').textContent = currentEmail;
+            
+            // Reset preview pane and refresh inbox list
+            backToList();
+            document.getElementById('preview-pane').innerHTML = '<div class="empty-inbox"><p>Select an email to read</p></div>';
+            await refreshInbox();
+            
+            toggleEditAddress(false);
+            showToast("Email address loaded successfully!");
         }
 
         // Fully compatible Clipboard copy supporting unsecure origins (HTTP) and mobile
